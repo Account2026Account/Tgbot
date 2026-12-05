@@ -20,8 +20,10 @@ from telegram.ext import (
 )
 
 # ==================== НАСТРОЙКИ ====================
-TOKEN = "123"
-ADMIN_ID = 123  # твой ID (числом)
+import os
+
+TOKEN = os.environ["BOT_TOKEN"]
+ADMIN_ID = int(os.environ["ADMIN_ID"])
 
 BLOCKED_FILE = Path("blocked_users.json")
 
@@ -264,33 +266,49 @@ async def cmd_blocked(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 # ==================== ЗАПУСК ====================
+
 def main():
     app = Application.builder().token(TOKEN).build()
 
-    # Команды
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("block", cmd_block))
     app.add_handler(CommandHandler("unblock", cmd_unblock))
     app.add_handler(CommandHandler("blocked", cmd_blocked))
 
-    # Кнопки
     app.add_handler(CallbackQueryHandler(button_handler))
 
-    # Сообщения (от всех, включая админа)
-    app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, handle_message))
+    app.add_handler(
+        MessageHandler(filters.ALL & ~filters.COMMAND, handle_message)
+    )
 
-    # Ответы админа
-    app.add_handler(MessageHandler(
-        filters.ALL & ~filters.COMMAND & filters.User(ADMIN_ID),
-        admin_reply
-    ), group=1)
+    app.add_handler(
+        MessageHandler(
+            filters.ALL & ~filters.COMMAND & filters.User(ADMIN_ID),
+            admin_reply
+        ),
+        group=1
+    )
 
-    # Установка списка команд
     app.post_init = setup_commands
 
-    print("Бот запущен...")
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+    import os
+
+    render_url = os.environ["WEBHOOK_URL"].rstrip("/")
+    webhook_path = os.environ["WEBHOOK_PATH"]
+    webhook_secret = os.environ["WEBHOOK_SECRET"]
+    port = int(os.environ.get("PORT", "10000"))
+
+    print("Бот запускается через Webhook...")
+
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=port,
+        url_path=webhook_path,
+        webhook_url=f"{render_url}/{webhook_path}",
+        secret_token=webhook_secret,
+        bootstrap_retries=-1,
+    )
 
 
 if __name__ == "__main__":
