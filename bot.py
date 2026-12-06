@@ -61,6 +61,7 @@ async def unblock_user(uid: int):
 # ==================== ЗАПУСК БАЗЫ И КОМАНД ====================
 async def post_init(app: Application):
     await init_db()
+
     default_commands = [
         BotCommand("start", "Запустить бота"),
         BotCommand("help", "Помощь"),
@@ -70,8 +71,14 @@ async def post_init(app: Application):
         BotCommand("unblock", "Разблокировать пользователя (ID)"),
         BotCommand("blocked", "Список заблокированных"),
     ]
-    await app.bot.set_my_commands(default_commands, scope=BotCommandScopeDefault())
-    await app.bot.set_my_commands(admin_commands, scope=BotCommandScopeChat(chat_id=ADMIN_ID))
+
+    try:
+        await app.bot.set_my_commands(default_commands, scope=BotCommandScopeDefault())
+        await app.bot.set_my_commands(admin_commands, scope=BotCommandScopeChat(chat_id=ADMIN_ID))
+        logger.info("Команды бота успешно установлены")
+    except Exception as e:
+        logger.warning("Не удалось установить команды бота: %s", e)
+        # Не падаем — бот всё равно должен работать
 
 
 # ==================== ОБРАБОТЧИКИ ====================
