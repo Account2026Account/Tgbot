@@ -216,13 +216,8 @@ async def cmd_blocked(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 # ==================== ЗАПУСК ====================
+# ==================== ЗАПУСК ====================
 def main():
-    import sys
-    print("=== DEBUG START ===", flush=True)
-    print("PORT =", os.environ.get("PORT"), flush=True)
-    print("=== DEBUG END ===", flush=True)
-    sys.stdout.flush()
-
     app = Application.builder().token(TOKEN).post_init(post_init).build()
 
     app.add_handler(CommandHandler("start", start))
@@ -235,8 +230,8 @@ def main():
         filters.UpdateType.MESSAGE & ~filters.COMMAND, handle_message
     ))
 
-    print("Запускаю бота в режиме polling...", flush=True)
-    app.run_polling(drop_pending_updates=True)
+    # Используем polling (рекомендуется для бесплатного хостинга)
+    app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 if __name__ == "__main__":
     main()
