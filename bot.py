@@ -218,6 +218,9 @@ async def cmd_blocked(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ==================== ЗАПУСК ====================
 def main():
     import sys
+    import asyncio
+    from telegram import Update
+
     print("=== DEBUG START ===", flush=True)
     print("PORT =", os.environ.get("PORT"), flush=True)
     print("WEBHOOK_URL =", os.environ.get("WEBHOOK_URL"), flush=True)
@@ -240,20 +243,21 @@ def main():
 
     base_url = os.environ["WEBHOOK_URL"].rstrip("/")
     path = os.environ["WEBHOOK_PATH"].strip("/")
+    port = int(os.environ.get("PORT", "10000"))
+    secret = os.environ["WEBHOOK_SECRET"]
 
-    print("Запускаю webhook...", flush=True)
+    print(f"Запускаю сервер на порту {port}...", flush=True)
 
+    # Запускаем webhook-сервер БЕЗ немедленной установки webhook
     app.run_webhook(
         listen="0.0.0.0",
-        port=int(os.environ.get("PORT", "10000")),
+        port=port,
         url_path=path,
-        webhook_url=f"{base_url}/{path}",
-        secret_token=os.environ["WEBHOOK_SECRET"],
-        bootstrap_retries=15,
+        webhook_url=None,                    # не устанавливаем сразу
+        secret_token=secret,
         drop_pending_updates=True,
+        allowed_updates=Update.ALL_TYPES,
     )
-
-    print("Webhook запущен!", flush=True)
 
 if __name__ == "__main__":
     main()
