@@ -210,6 +210,13 @@ async def cmd_blocked(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # ==================== ЗАПУСК ====================
 def main():
+    print("=== DEBUG START ===")
+    print("PORT =", os.environ.get("PORT"))
+    print("WEBHOOK_URL =", os.environ.get("WEBHOOK_URL"))
+    print("WEBHOOK_PATH =", os.environ.get("WEBHOOK_PATH"))
+    print("WEBHOOK_SECRET exists =", "WEBHOOK_SECRET" in os.environ)
+    print("=== DEBUG END ===")
+
     app = Application.builder().token(TOKEN).post_init(post_init).build()
 
     app.add_handler(CommandHandler("start", start))
