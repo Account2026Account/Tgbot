@@ -218,14 +218,8 @@ async def cmd_blocked(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ==================== ЗАПУСК ====================
 def main():
     import sys
-    import asyncio
-    from telegram import Update
-
     print("=== DEBUG START ===", flush=True)
     print("PORT =", os.environ.get("PORT"), flush=True)
-    print("WEBHOOK_URL =", os.environ.get("WEBHOOK_URL"), flush=True)
-    print("WEBHOOK_PATH =", os.environ.get("WEBHOOK_PATH"), flush=True)
-    print("WEBHOOK_SECRET exists =", "WEBHOOK_SECRET" in os.environ, flush=True)
     print("=== DEBUG END ===", flush=True)
     sys.stdout.flush()
 
@@ -241,23 +235,8 @@ def main():
         filters.UpdateType.MESSAGE & ~filters.COMMAND, handle_message
     ))
 
-    base_url = os.environ["WEBHOOK_URL"].rstrip("/")
-    path = os.environ["WEBHOOK_PATH"].strip("/")
-    port = int(os.environ.get("PORT", "10000"))
-    secret = os.environ["WEBHOOK_SECRET"]
-
-    print(f"Запускаю сервер на порту {port}...", flush=True)
-
-    # Запускаем webhook-сервер БЕЗ немедленной установки webhook
-    app.run_webhook(
-        listen="0.0.0.0",
-        port=port,
-        url_path=path,
-        webhook_url=None,                    # не устанавливаем сразу
-        secret_token=secret,
-        drop_pending_updates=True,
-        allowed_updates=Update.ALL_TYPES,
-    )
+    print("Запускаю бота в режиме polling...", flush=True)
+    app.run_polling(drop_pending_updates=True)
 
 if __name__ == "__main__":
     main()
