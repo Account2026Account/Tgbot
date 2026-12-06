@@ -243,21 +243,15 @@ def main():
 
     print("Запускаю webhook...", flush=True)
 
-    try:
-        app.run_webhook(
-            listen="0.0.0.0",
-            port=int(os.environ.get("PORT", "10000")),
-            url_path=path,
-            webhook_url=f"{base_url}/{path}",
-            secret_token=os.environ["WEBHOOK_SECRET"],
-            bootstrap_retries=3,
-            drop_pending_updates=True,
-        )
-    except Exception as e:
-        print("ОШИБКА ПРИ ЗАПУСКЕ WEBHOOK:", flush=True)
-        import traceback
-        traceback.print_exc()
-        raise
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=int(os.environ.get("PORT", "10000")),
+        url_path=path,
+        webhook_url=f"{base_url}/{path}",
+        secret_token=os.environ["WEBHOOK_SECRET"],
+        bootstrap_retries=15,
+        drop_pending_updates=True,
+    )
 
     print("Webhook запущен!", flush=True)
 
