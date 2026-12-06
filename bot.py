@@ -234,14 +234,19 @@ def main():
     base_url = os.environ["WEBHOOK_URL"].rstrip("/")
     path = os.environ["WEBHOOK_PATH"].strip("/")
 
-    app.run_webhook(
-        listen="0.0.0.0",
-        port=int(os.environ.get("PORT", "10000")),
-        url_path=path,
-        webhook_url=f"{base_url}/{path}",
-        secret_token=os.environ["WEBHOOK_SECRET"],
-        bootstrap_retries=-1,
-    )
+   print("Запускаю webhook...", flush=True)
+
+app.run_webhook(
+    listen="0.0.0.0",
+    port=int(os.environ.get("PORT", "10000")),
+    url_path=path,
+    webhook_url=f"{base_url}/{path}",
+    secret_token=os.environ["WEBHOOK_SECRET"],
+    bootstrap_retries=5,          # вместо -1
+    drop_pending_updates=True,
+)
+
+print("Webhook запущен!", flush=True)
 
 
 if __name__ == "__main__":
